@@ -392,13 +392,11 @@ def get_patient_list_options(code, locale=None):
 
 def get_report_name(key, locale):
     report_map = {
-        "tb03results": mu.get_global_msgs("mdrtb.tb03Parameters", locale=locale),
         "tb03singleresults": mu.get_global_msgs("mdrtb.tb03Parameters", locale=locale),
         "missingtb03results": mu.get_global_msgs("mdrtb.dq.missingtb03", locale=locale),
         "tb07results": mu.get_global_msgs("mdrtb.tb07Parameters", locale=locale),
         "tb08results": mu.get_global_msgs("mdrtb.tb08Parameters", locale=locale),
         "form89results": mu.get_global_msgs("mdrtb.form89Parameters", locale=locale),
-        "tb03uresults": mu.get_global_msgs("mdrtb.tb03uParameters", locale=locale),
         "tb03usingleresults": mu.get_global_msgs(
             "mdrtb.tb03uParameters", locale=locale
         ),

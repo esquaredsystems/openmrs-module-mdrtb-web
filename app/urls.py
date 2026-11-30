@@ -153,7 +153,6 @@ urlpatterns = [
     path("reportform/<str:target>", views.render_report_form, name="reportform"),
     path("patientlist", views.render_patient_list, name="patientlist"),
     path("patientview", views.render_patient_view, name="patientView"),
-    path("tb03results", views.render_tb03_report, name="tb03Results"),
     path(
         "tb03singleresults", views.render_tb03_single_report, name="tb03singleResults"
     ),
@@ -186,7 +185,6 @@ urlpatterns = [
         name="eoturesults",
     ),
     path("tb07results", views.render_tb07_report, name="tb07results"),
-    path("tb03uresults", views.render_tb03u_report, name="tb03uResults"),
     path("form89results", views.render_form89_report, name="form89results"),
     path("tb08results", views.render_tb08_report, name="tb08results"),
     path("tb08uresults", views.render_tb08u_report, name="tb08uresults"),

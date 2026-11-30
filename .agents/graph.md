@@ -2,7 +2,7 @@
 # Django 4.1.1 frontend — communicates with OpenMRS via REST only, NO direct DB access.
 # Shared facts (domain model, concept/encounter-type/identifier UUIDs, topology): ../.agents/graph.md
 # Usage + notation legend + maintenance rules: ../.agents/instructions.md
-# Last updated: 2026-11-17 (End of Treatment form: routes, obs groups, clearing, dashboard)
+# Last updated: 2026-11-28 (TB03/TB03u Export report removed; single-line reports kept)
 
 ## § MODULE LAYOUT
 ```
@@ -199,10 +199,9 @@ POST     /adverseevents/<formid>                           → render_delete_adv
 GET/POST /reportform/<target>                              → render_report_form
 GET      /patientlist                                      → render_patient_list
 GET      /patientview[?patient=uuid][&voided=1]             → render_patient_view              → pu.get_patient_raw_view  # General menu, READ-ONLY
-GET      /tb03results                                      → render_tb03_report
 GET      /tb03singleresults                                → render_tb03_single_report
-GET      /tb03uresults                                     → render_tb03u_report
 GET      /tb03usingleresults                               → render_tb03u_single_report
+         # TB03/TB03u Export (multi-line) report removed 2026-11-28. Single-line reports use the same REST data (mdrtb/tb03report, mdrtb/tb03ureport).
 GET      /form89results                                    → render_form89_report
 GET      /tb07results                                      → render_tb07_report
 GET      /tb07uresults                                     → render_tb07u_report

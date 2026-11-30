@@ -1725,41 +1725,6 @@ def render_patient_list(req):
         return redirect("/")
     return render(req, "app/reporting/patientlist_report_form.html", context=context)
 
-def render_tb03_report(req):
-    context = {"title": "TB03 Report"}
-    try:
-        req.session["redirect_url"] = req.META.get("HTTP_REFERER")
-        month = req.GET.get("month", None)
-        end_month = req.GET.get("month2", None)
-        quarter = req.GET.get("quarter", None)
-        location = req.GET.get("location")
-        year = req.GET.get("year")
-        params = {"year": year, "location": location}
-        if month:
-            params["month"] = month
-            params["month2"] = end_month
-        elif quarter:
-            params["quarter"] = quarter
-        status, response = ru.get(req, "mdrtb/tb03report", params)
-        if status:
-            context["patientSet"] = [
-                {
-                    key: value if value is not None else ""
-                    for key, value in record.items()
-                }
-                for record in response["results"]
-            ]
-            context["location"] = lu.get_single_location_hierarchy(
-                mu.get_location(req, uuid=location, representation="FULL")
-            )
-            context["report_date"] = util.get_date_time_now()
-            return render(req, "app/reporting/tb03_report.html", context)
-        return redirect("searchPatientsView")
-    except Exception as e:
-        log_and_show_error(e, req)
-        return redirect("searchPatientsView")
-
-
 def render_tb03_single_report(req):
     context = {"title": "TB03 Report"}
     try:
@@ -1822,37 +1787,6 @@ def render_tb03u_single_report(req):
                                          patient.get('dstResults', {}).items()}
 
             return render(req, "app/reporting/tb03u_single_report.html", context)
-        return redirect("searchPatientsView")
-    except Exception as e:
-        log_and_show_error(e, req)
-        return redirect("searchPatientsView")
-
-
-def render_tb03u_report(req):
-    context = {"title": "TB03u Report"}
-    try:
-        month = req.GET.get("month")
-        end_month = req.GET.get("month2", None)
-        quarter = req.GET.get("quarter")
-        location = req.GET.get("location")
-        year = req.GET.get("year")
-        params = {"year": year, "location": location}
-        if month:
-            params["month"] = month
-            params["month2"] = end_month
-        elif quarter:
-            params["quarter"] = quarter
-        status, response = ru.get(req, "mdrtb/tb03ureport", params)
-        if status:
-            context["patientSet"] = [
-                {
-                    key: value if value is not None else ""
-                    for key, value in record.items()
-                }
-                for record in response["results"]
-            ]
-            context["report_date"] = util.get_date_time_now()
-            return render(req, "app/reporting/tb03u_report.html", context)
         return redirect("searchPatientsView")
     except Exception as e:
         log_and_show_error(e, req)
