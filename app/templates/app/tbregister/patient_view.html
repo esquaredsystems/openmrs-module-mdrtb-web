@@ -109,6 +109,7 @@ name, so a value can be matched with the database or the REST response.
             <th>{{'general.dateCreated'|get_message:locale|default:"en"}}</th>
             <th>{{'general.createdBy'|get_message:locale|default:"en"}}</th>
             <th>{{'general.voided'|get_message:locale|default:"en"}}</th>
+            <th></th>
           </tr>
         </thead>
         <tbody>
@@ -121,9 +122,21 @@ name, so a value can be matched with the database or the REST response.
             <td>{{ id.auditInfo.dateCreated|format_iso_date:"time" }}</td>
             <td>{{ id.auditInfo.creator.display|default:"" }}</td>
             <td class="pv-void-info">{% if id.voided %}{{ id.auditInfo.dateVoided|format_iso_date:"time" }} {{ id.auditInfo.voidReason|default:"" }}{% endif %}</td>
+            <td>
+              {# Only when the patient has several active identifiers of this type and this one is not preferred #}
+              {% if id.canSetPreferred and edit_patient_identifiers_privilege %}
+              <form method="post" action="{% url 'setPreferredIdentifier' %}">
+                {% csrf_token %}
+                <input type="hidden" name="patient" value="{{ patient.uuid }}">
+                <input type="hidden" name="identifier" value="{{ id.uuid }}">
+                <input type="hidden" name="voided" value="{% if show_voided %}1{% endif %}">
+                <button type="submit" class="btn btn-primary btn-sm">{{'mdrtb.patientView.setPreferred'|get_message:locale|default:"en"}}</button>
+              </form>
+              {% endif %}
+            </td>
           </tr>
           {% empty %}
-          <tr><td colspan="7">{{'mdrtb.none'|get_message:locale|default:"en"}}</td></tr>
+          <tr><td colspan="8">{{'mdrtb.none'|get_message:locale|default:"en"}}</td></tr>
           {% endfor %}
         </tbody>
       </table>

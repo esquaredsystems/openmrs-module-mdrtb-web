@@ -2,7 +2,7 @@
 # Django 4.1.1 frontend — communicates with OpenMRS via REST only, NO direct DB access.
 # Shared facts (domain model, concept/encounter-type/identifier UUIDs, topology): ../.agents/graph.md
 # Usage + notation legend + maintenance rules: ../.agents/instructions.md
-# Last updated: 2026-11-28 (TB03/TB03u Export report removed; single-line reports kept)
+# Last updated: 2026-11-30 (preferred identifier per type: auto on enrollment + Patient View button)
 
 ## § MODULE LAYOUT
 ```
@@ -110,10 +110,10 @@ forms["end_of_treatment"] (DOTS and MDR-TB) is per enrollment by construction:
   End of Treatment form does. A failed lookup is logged and the dashboard still renders.
 ```
 
-## § PATIENT VIEW (General -> Patient View, READ-ONLY)
+## § PATIENT VIEW (General -> Patient View; reads only, except "Set as preferred")
 ```
 Purpose: one patient's records close to how OpenMRS stores them, for finding discrepancies /
-troubleshooting. Nothing on the page writes. Template app/tbregister/patient_view.html, CSS theme.css § Patient View.
+troubleshooting. The only write is "Set as preferred" on an identifier (below). Template app/tbregister/patient_view.html, CSS theme.css § Patient View.
 Layout: two columns (.pv-columns) - left: demographics/identifiers/names/addresses/programs + lab tests;
         right: encounters, each open by default with its observations. Stacked below 1100px.
 Show voided: checkbox, unticked by default. Voided rows are ALWAYS rendered (.pv-voided, struck through)
@@ -128,6 +128,16 @@ Data:   pu.get_patient_raw_view(req, uuid, include_lab_tests) - each section in 
   patient/{uuid}?v=full                                  demographics, addresses, person attributes
   person/{uuid}/name?v=full                              ALL names, voided included
   patient/{uuid}/identifier?v=full&includeAll=true       ALL identifiers, voided included
+PREFERRED IDENTIFIER (2026-11-30): ONE preferred identifier per identifier type per patient. Reports read it
+        (Java MdrtbServiceImpl.getPatientProgramIdentifier returns the first preferred of the program's type).
+        pu.set_preferred_identifier(req, patient, identifier): chosen one -> preferred, the patient's other active
+        identifiers of the SAME type -> not preferred (POST patient/{p}/identifier/{i} {preferred}); other types untouched.
+        Two triggers: (1) enroll_patient_in_program - when the enrollment form posts an identifier, the new identifier
+        becomes preferred BEFORE the programenrollment is created; no identifier posted (the DOTS form's prefilled field
+        is disabled) = nothing changes. (2) Patient View "Set as preferred" button, shown only on a non-preferred active
+        identifier whose type has 2+ active identifiers (i["canSetPreferred"] from get_patient_raw_view).
+        pu.get_patient sorts identifiers preferred-first, so the banner and edit form's identifiers[0] is the preferred one.
+        An identifier is NOT linked to a program enrollment in OpenMRS; "latest" = created by the latest enrollment/chosen by hand.
   programenrollment?patient=&v=custom:(...patientProgramId,states:(...voided)...)  states incl. voided
   encounter?patient=&v=custom:(...)                      then PER ENCOUNTER:
   obs?encounter={uuid}&includeAll=true                   ALL obs incl. voided (ObsResource.doSearch ->
@@ -198,7 +208,8 @@ POST     /adverseevents/<formid>                           → render_delete_adv
 # Reports
 GET/POST /reportform/<target>                              → render_report_form
 GET      /patientlist                                      → render_patient_list
-GET      /patientview[?patient=uuid][&voided=1]             → render_patient_view              → pu.get_patient_raw_view  # General menu, READ-ONLY
+GET      /patientview[?patient=uuid][&voided=1]             → render_patient_view              → pu.get_patient_raw_view  # General menu
+POST     /patientview/preferredidentifier                   → render_set_preferred_identifier  → pu.set_preferred_identifier  # Patient View button; needs Edit Patient Identifiers
 GET      /tb03singleresults                                → render_tb03_single_report
 GET      /tb03usingleresults                               → render_tb03u_single_report
          # TB03/TB03u Export (multi-line) report removed 2026-11-28. Single-line reports use the same REST data (mdrtb/tb03report, mdrtb/tb03ureport).

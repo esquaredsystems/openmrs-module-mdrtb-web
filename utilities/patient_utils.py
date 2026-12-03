@@ -91,7 +91,11 @@ def get_patient(req, uuid):
             patient["countyDistrict"] = patient_data["person"]["preferredAddress"]["countyDistrict"]
             patient["country"] = patient_data["person"]["preferredAddress"]["country"]
         patient["address"] = patient_data["person"]["preferredAddress"]["display"]
-        patient["identifiers"] = patient_data["identifiers"]
+        # The banner and the edit form use the first identifier as "the preferred one",
+        # but the server returns them in no particular order. sorted() is stable.
+        patient["identifiers"] = sorted(
+            patient_data["identifiers"], key=lambda i: not i.get("preferred")
+        )
         patient["auditInfo"] = patient_data["auditInfo"]
         return patient
     else:
@@ -352,13 +356,56 @@ def enroll_patient_in_program(req, patientid, data):
                 "location": data.get("facility", data.get("district", data.get("location"))),
             }
 
-            ru.post(req, f"patient/{patientid}/identifier", patient_identifier)
+            _, new_identifier = ru.post(req, f"patient/{patientid}/identifier", patient_identifier)
+            # The newest enrollment's identifier is the preferred one of its type
+            # (reports read the preferred identifier). Done before the enrollment is
+            # created, so a failure here stops the enrollment instead of leaving it half done.
+            set_preferred_identifier(req, patientid, new_identifier["uuid"])
         status, response = ru.post(req, "programenrollment", program_body)
         if status:
             return response["uuid"]
     except Exception as e:
         logger.error(e, exc_info=True)
         raise Exception(str(e))
+
+
+def set_preferred_identifier(req, patient_uuid, identifier_uuid):
+    """
+    Makes one identifier the preferred one of its identifier type.
+
+    Every other active identifier of the same type is set to not preferred, so there is
+    exactly one preferred identifier per type (the reports pick the preferred one).
+    Identifiers of other types are not touched. Voided identifiers are ignored.
+
+    The chosen identifier is saved first: if a later save fails, the patient is left with
+    two preferred identifiers of that type rather than none, and the error is raised.
+
+    Parameters:
+        req (Request): The request object.
+        patient_uuid (str): The UUID of the patient.
+        identifier_uuid (str): The UUID of the identifier to make preferred.
+
+    Raises:
+        Exception: If the identifier is not an active identifier of this patient, or a save fails.
+    """
+    identifiers = get_all_pages(
+        req,
+        f"patient/{patient_uuid}/identifier",
+        {"v": "custom:(uuid,preferred,identifierType:(uuid))"},
+    )
+    chosen = next((i for i in identifiers if i["uuid"] == identifier_uuid), None)
+    if not chosen:
+        raise Exception("This identifier does not belong to the patient, or it is deleted.")
+    type_uuid = chosen["identifierType"]["uuid"]
+    if not chosen.get("preferred"):
+        ru.post(req, f"patient/{patient_uuid}/identifier/{identifier_uuid}", {"preferred": True})
+    for other in identifiers:
+        if (
+            other["uuid"] != identifier_uuid
+            and other["identifierType"]["uuid"] == type_uuid
+            and other.get("preferred")
+        ):
+            ru.post(req, f"patient/{patient_uuid}/identifier/{other['uuid']}", {"preferred": False})
 
 
 def get_program_by_uuid(req, uuid):
@@ -932,6 +979,18 @@ def get_patient_raw_view(req, patient_uuid, include_lab_tests=True):
         view["identifiers"] = sorted(
             identifiers, key=lambda i: (bool(i.get("voided")), not i.get("preferred"))
         )
+        # "Set as preferred" is offered only when the patient has more than one active
+        # identifier of that type, and only on the ones that are not preferred yet.
+        active_per_type = {}
+        for i in view["identifiers"]:
+            if not i.get("voided"):
+                type_uuid = (i.get("identifierType") or {}).get("uuid")
+                active_per_type[type_uuid] = active_per_type.get(type_uuid, 0) + 1
+        for i in view["identifiers"]:
+            type_uuid = (i.get("identifierType") or {}).get("uuid")
+            i["canSetPreferred"] = (
+                not i.get("voided") and not i.get("preferred") and active_per_type.get(type_uuid, 0) > 1
+            )
     except SessionExpired:
         raise
     except Exception as e:

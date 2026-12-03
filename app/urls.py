@@ -154,6 +154,11 @@ urlpatterns = [
     path("patientlist", views.render_patient_list, name="patientlist"),
     path("patientview", views.render_patient_view, name="patientView"),
     path(
+        "patientview/preferredidentifier",
+        views.render_set_preferred_identifier,
+        name="setPreferredIdentifier",
+    ),
+    path(
         "tb03singleresults", views.render_tb03_single_report, name="tb03singleResults"
     ),
     path(

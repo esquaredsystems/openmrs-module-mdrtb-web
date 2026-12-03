@@ -1623,9 +1623,11 @@ def render_report_form(req, target):
 
 def render_patient_view(req):
     """
-    General -> Patient View. READ-ONLY: one patient's records close to how
-    OpenMRS stores them (voided ones struck through), to find discrepancies and
-    troubleshoot a record. GET only; nothing on this page writes.
+    General -> Patient View: one patient's records close to how OpenMRS stores
+    them (voided ones struck through), to find discrepancies and troubleshoot a
+    record. This page only reads. The one write that starts from it is the
+    "Set as preferred" button on an identifier, which POSTs to
+    render_set_preferred_identifier.
 
     The search is the home page's live search (components/patient_search.html):
     matches appear while typing, so an identifier shared by several patients
@@ -1643,7 +1645,12 @@ def render_patient_view(req):
     context.update(
         check_privileges(
             req,
-            [Privileges.GET_PATIENTS, Privileges.VIEW_ENCOUNTERS, Privileges.VIEW_LABTEST_RESULTS],
+            [
+                Privileges.GET_PATIENTS,
+                Privileges.VIEW_ENCOUNTERS,
+                Privileges.VIEW_LABTEST_RESULTS,
+                Privileges.EDIT_PATIENT_IDENTIFIERS,
+            ],
         )
     )
     patient_uuid = (req.GET.get("patient") or "").strip()
@@ -1672,6 +1679,39 @@ def render_patient_view(req):
     except Exception as e:
         log_and_show_error(e, req)
     return render(req, "app/tbregister/patient_view.html", context=context)
+
+
+def render_set_preferred_identifier(req):
+    """
+    Patient View -> "Set as preferred" on an identifier. POST only.
+
+    Makes that identifier the preferred one of its type and the patient's other
+    identifiers of the same type not preferred (pu.set_preferred_identifier),
+    then returns to the same patient in Patient View.
+    """
+    if not check_if_session_alive(req):
+        return redirect("login")
+    if req.method != "POST":
+        return redirect("patientView")
+    locale = req.session.get("locale", "en")
+    patient_uuid = (req.POST.get("patient") or "").strip()
+    identifier_uuid = (req.POST.get("identifier") or "").strip()
+    params = {"patient": patient_uuid}
+    if req.POST.get("voided") == "1":
+        params["voided"] = "1"
+    try:
+        permissions = check_privileges(req, [Privileges.EDIT_PATIENT_IDENTIFIERS])
+        if not permissions["edit_patient_identifiers_privilege"]:
+            raise Exception("Privileges required: Edit Patient Identifiers")
+        if not patient_uuid or not identifier_uuid:
+            raise Exception("The patient and the identifier are both required.")
+        pu.set_preferred_identifier(req, patient_uuid, identifier_uuid)
+        messages.success(req, mu.get_global_msgs("mdrtb.patientView.preferredSet", locale=locale))
+    except lu.SessionExpired:
+        return redirect("login")
+    except Exception as e:
+        log_and_show_error(e, req)
+    return redirect(reverse("patientView") + "?" + urlencode(params))
 
 
 def render_patient_list(req):
