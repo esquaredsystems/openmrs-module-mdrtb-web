@@ -79,7 +79,7 @@
 
                 <td><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}" target="_blank">{{row.patientName}}</a>
                 </td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
                 <td>
                     {% for link in row.form89Links %}
@@ -111,7 +111,7 @@
 
                 <td><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}" target="_blank">{{row.patientName}}</a>
                 </td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
                 <td>
                     {% for link in row.tb03Links %}
@@ -142,7 +142,7 @@
 
                 <td colspan="2"><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}"
                         target="_blank">{{row.patientName}}</td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
             {% endfor %}
@@ -166,7 +166,7 @@
 
                 <td colspan="2"><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}"
                         target="_blank">{{row.patientName}}</a></td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
 
@@ -191,7 +191,7 @@
 
                 <td colspan="2"><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}"
                         target="_blank">{{row.patientName}}</a></td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
 
@@ -215,7 +215,7 @@
 
                 <td colspan="2"><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}"
                         target="_blank">{{row.patientName}}</a></td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
 
@@ -241,7 +241,7 @@
                 <td colspan="2"><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}"
                         target="_blank">{{row.patientName}}</a>
                 </td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
 
@@ -265,7 +265,7 @@
 
                 <td colspan="2"><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}"
                         target="_blank">{{row.patientName}}</a></td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
 
@@ -289,7 +289,7 @@
 
                 <td colspan="2"><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}"
                         target="_blank">{{row.patientName}}</a></td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
 
@@ -313,7 +313,7 @@
 
                 <td colspan="2"><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}"
                         target="_blank">{{row.patientName}}</a></td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
 
@@ -337,7 +337,7 @@
 
                 <td colspan="2"><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}"
                         target="_blank">{{row.patientName}}</a></td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
             {% endfor %}
@@ -364,7 +364,7 @@
                 <td><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}" target="_blank">{{row.patientName}}</a>
                 </td>
                 <td>{{ row.locName }}</td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
             {% endfor %}
@@ -392,7 +392,7 @@
                 <td><a href="{% url 'enrolledprograms' uuid=row.patientUuid %}" target="_blank">{{row.patientName}}</a>
                 </td>
                 <td>{{ row.locName }}</td>
-                <td>{{ row.dateOfBirth | string_to_date }}</td>
+                <td>{{ row.dateOfBirth }}</td>
                 <td align="center">{{ row.gender|get_gender_message:locale }}</td>
             </tr>
             {% endfor %}

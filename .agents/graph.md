@@ -2,7 +2,7 @@
 # Django 4.1.1 frontend — communicates with OpenMRS via REST only, NO direct DB access.
 # Shared facts (domain model, concept/encounter-type/identifier UUIDs, topology): ../.agents/graph.md
 # Usage + notation legend + maintenance rules: ../.agents/instructions.md
-# Last updated: 2026-11-30 (preferred identifier per type: auto on enrollment + Patient View button)
+# Last updated: 2026-12-03 (report dates arrive as dd.MM.yyyy from Java; string_to_date removed)
 
 ## § MODULE LAYOUT
 ```
@@ -153,6 +153,8 @@ Program ID (patientProgramId) is shown on enrollments, on each encounter (its li
 obs) and on each lab test (labtest_test.patient_program_id) so a mislinked record is visible.
 Dates: common_utils.format_iso_date + utiltags filter |format_iso_date[:"time"] - no tz conversion,
 never raises (a non-date value is shown unchanged).
+Report row dates arrive from Java already as dd.MM.yyyy strings: print them as they are, no filter.
+Report header timestamps: |get_report_date (dd.mm.yyyy HH:MM:SS); TB07 header reporttime dd.mm.yyyy.
 ```
 
 ## § REST ROUTES (Django — METHOD path → view_function [→ utility alias])

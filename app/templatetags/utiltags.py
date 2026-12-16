@@ -81,16 +81,6 @@ def sub(a, b):
 
 
 @register.filter
-def string_to_date(string):
-    date = datetime.strptime(string, "%m/%d/%Y")
-    formatted_month = f"{date.month:02d}"
-    formatted_day = f"{date.day:02d}"
-    year = date.year
-    date_arr = [formatted_day, formatted_month, str(year)]
-    return ".".join(date_arr)
-
-
-@register.filter
 def get_report_date(date):
     if date:
         normal_date = str(parser.isoparse(date)).split(" ")[0]
