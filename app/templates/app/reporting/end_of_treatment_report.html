@@ -17,6 +17,10 @@ The End of Treatment cells are empty when the program has no End of Treatment fo
         table {
             width: fit-content;
         }
+        /* Comments column: three times the width it gets from its content (about 130px) */
+        th.notes {
+            min-width: 390px;
+        }
         td.list {
             white-space: nowrap;
         }
@@ -24,38 +28,26 @@ The End of Treatment cells are empty when the program has no End of Treatment fo
     <div id="eot">
         <table class="resultsTable" border="1" cellspacing="0">
             <tr>
-                <th colspan="2">{{ title }}</th>
+                <th colspan="8">{{ title }}</th>
             </tr>
             <tr>
-                <td>{{"mdrtb.oblast"|get_message:locale|default:"en"}}</td>
+                <th>{{"mdrtb.oblast"|get_message:locale|default:"en"}}</th>
+                <th>{{"mdrtb.district"|get_message:locale|default:"en"}}</th>
+                <th>{{"mdrtb.facility"|get_message:locale|default:"en"}}</th>
+                <th>{{"mdrtb.year"|get_message:locale|default:"en"}}</th>
+                <th>{{"mdrtb.quarter"|get_message:locale|default:"en"}}</th>
+                <th>{{"mdrtb.month"|get_message:locale|default:"en"}}</th>
+                <th>{{"mdrtb.dq.numberOfPatients"|get_message:locale|default:"en"}}</th>
+                <th>{{"mdrtb.pv.reportDate"|get_message:locale|default:"en"}}</th>
+            </tr>
+            <tr>
                 <td>{{ location.region.name }}</td>
-            </tr>
-            <tr>
-                <td>{{"mdrtb.district"|get_message:locale|default:"en"}}</td>
                 <td>{{ location.district.name }}</td>
-            </tr>
-            <tr>
-                <td>{{"mdrtb.facility"|get_message:locale|default:"en"}}</td>
                 <td>{{ location.facility.name }}</td>
-            </tr>
-            <tr>
-                <td>{{"mdrtb.year"|get_message:locale|default:"en"}}</td>
                 <td align="center">{{ request.GET.year }}</td>
-            </tr>
-            <tr>
-                <td>{{"mdrtb.quarter"|get_message:locale|default:"en"}}</td>
                 <td align="center">{{ request.GET.quarter }}</td>
-            </tr>
-            <tr>
-                <td>{{"mdrtb.month"|get_message:locale|default:"en"}}</td>
                 <td align="center">{{ request.GET.month }}{% if request.GET.month2 and request.GET.month2 != request.GET.month %} - {{ request.GET.month2 }}{% endif %}</td>
-            </tr>
-            <tr>
-                <td>{{"mdrtb.dq.numberOfPatients"|get_message:locale|default:"en"}}</td>
                 <td align="center">{{ patientSet|length }}</td>
-            </tr>
-            <tr>
-                <td>{{"mdrtb.pv.reportDate"|get_message:locale|default:"en"}}</td>
                 <td align="center">{{ report_date|get_report_date }}</td>
             </tr>
         </table>
@@ -68,6 +60,8 @@ The End of Treatment cells are empty when the program has no End of Treatment fo
                 <th rowspan="2">{{'mdrtb.tb03.gender'|get_message:locale|default:"en"}}</th>
                 <th rowspan="2">{{'mdrtb.tb03.dateOfBirth'|get_message:locale|default:"en"}}</th>
                 <th rowspan="2">{{'mdrtb.tb03.address'|get_message:locale|default:"en"}}</th>
+                <th rowspan="2">{{'mdrtb.tb03.tbLocalization'|get_message:locale|default:"en"}}</th>
+                <th rowspan="2">{{'mdrtb.tb03.basisForDiagnosis'|get_message:locale|default:"en"}}</th>
                 <th colspan="2">{{'mdrtb.tb03.treatmentOutcome'|get_message:locale|default:"en"}}</th>
                 <th rowspan="2">{{'mdrtb.eot.dispensaryGroup'|get_message:locale|default:"en"}}</th>
                 <th rowspan="2">{{'mdrtb.eot.followupXrays'|get_message:locale|default:"en"}}<br/>
@@ -80,6 +74,7 @@ The End of Treatment cells are empty when the program has no End of Treatment fo
                 <th rowspan="2">{{'mdrtb.eot.transferToGroup3Date'|get_message:locale|default:"en"}}</th>
                 <th rowspan="2">{{'mdrtb.eot.transferToGroup3Reason'|get_message:locale|default:"en"}}</th>
                 <th colspan="2">{{'mdrtb.eot.removedFromObservation'|get_message:locale|default:"en"}}</th>
+                <th rowspan="2" class="notes">{{'mdrtb.comments'|get_message:locale|default:"en"}}</th>
             </tr>
             <tr>
                 <th>{{'mdrtb.outcome'|get_message:locale|default:"en"}}</th>
@@ -95,6 +90,8 @@ The End of Treatment cells are empty when the program has no End of Treatment fo
                 <td align="center">{% if row.gender == 'M' %}{{ 'mdrtb.tb03.gender.male'|get_message:locale }}{% elif row.gender == 'F' %}{{ 'mdrtb.tb03.gender.female'|get_message:locale }}{% endif %}</td>
                 <td>{{ row.dateOfBirth }}</td>
                 <td>{{ row.personAddress.display|default_if_none:"" }}</td>
+                <td align="center">{{ row.siteOfDisease }}</td>
+                <td>{% if row.diagnosisKey %}{{ row.diagnosisKey|get_message:locale }}{% else %}{{ row.diagnosis }}{% endif %}</td>
                 <td>{{ row.treatmentOutcome }}</td>
                 <td>{{ row.treatmentOutcomeDate }}</td>
                 <td>{{ row.dispensaryGroup }}</td>
@@ -105,6 +102,7 @@ The End of Treatment cells are empty when the program has no End of Treatment fo
                 <td>{{ row.transferToGroup3Reason }}</td>
                 <td>{{ row.removalFromObservationDate }}</td>
                 <td>{{ row.removalFromObservationReason }}</td>
+                <td>{{ row.notes }}</td>
             </tr>
             {% endfor %}
         </table>

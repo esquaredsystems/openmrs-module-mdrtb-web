@@ -188,6 +188,11 @@ months 1, 3 and 5 (MONTH OF TREATMENT attribute), so they exist only once the fo
         <input class="input form-control" type="text" id="removalReason" name="{{'REASON_FOR_REMOVAL_FROM_DISPENSARY_OBSERVATION'|get_concept}}"
           value="{{form.removalFromObservationReason|default_if_none:''}}" />
       </div>
+
+      <h2 class="font-bold text-[#9E9E9E]">{{'mdrtb.comments'|get_message:locale|default:"en"}}</h2>
+      <div class="input-container">
+        <textarea rows="4" class="input form-control" id="notes" name="{{'CLINICIAN_NOTES'|get_concept}}">{{form.notes|default_if_none:''}}</textarea>
+      </div>
     </div>
 
     <div class="pt-4 flex items-center space-x-4">

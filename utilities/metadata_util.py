@@ -166,17 +166,11 @@ def get_concept_from_cache(locale, uuid=None, name=None):
 def get_concept(req, uuid, lang=None):
     """
     Retrieves a concept from the cache or by making a request to the server if not found in the cache.
-
     Parameters:
     - req: The request object.
     - uuid (str): The UUID of the concept to retrieve.
-
     Returns:
     - dict: The retrieved concept as a dictionary.
-
-    Raises:
-    - Exception: If an error occurs while retrieving the concept.
-
     Example: >> get_concept(request, "abc123")
     {"uuid": "abc123", "name": "Concept Name", ...}
     """

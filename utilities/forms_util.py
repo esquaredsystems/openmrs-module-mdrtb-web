@@ -886,6 +886,7 @@ END_OF_TREATMENT_FIELDS = [
     Concepts.REASON_FOR_TRANSFER_TO_DISPENSARY_GROUP_3.value,
     Concepts.DATE_OF_REMOVAL_FROM_DISPENSARY_OBSERVATION.value,
     Concepts.REASON_FOR_REMOVAL_FROM_DISPENSARY_OBSERVATION.value,
+    Concepts.CLINICIAN_NOTES.value,
 ]
 
 
@@ -953,6 +954,7 @@ def build_end_of_treatment_prefill(data):
         "transferToGroup3Reason": coded(Concepts.REASON_FOR_TRANSFER_TO_DISPENSARY_GROUP_3),
         "removalFromObservationDate": first(Concepts.DATE_OF_REMOVAL_FROM_DISPENSARY_OBSERVATION),
         "removalFromObservationReason": first(Concepts.REASON_FOR_REMOVAL_FROM_DISPENSARY_OBSERVATION),
+        "notes": first(Concepts.CLINICIAN_NOTES),
     }
 
 

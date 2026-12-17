@@ -89,6 +89,7 @@ END OF TREATMENT (2026-11-17) fu.create_update_end_of_treatment - the only form 
   Voiding (DELETE obs/<uuid>, members first) happens only AFTER the save succeeds: a refused save
   loses nothing. A refused save re-renders the page with what was entered (build_end_of_treatment_prefill).
   Lab tests during follow-up are READ ONLY (module followupLabTests: smears of months 1, 3, 5).
+  Notes: textarea CLINICIAN_NOTES (label mdrtb.comments), in END_OF_TREATMENT_FIELDS, prefill key "notes".
   TESTS: utilities/test_forms_util.py (14, mocked REST).
 ```
 
@@ -227,6 +228,8 @@ GET      /eoturesults (report_type mdr)                    → render_end_of_tre
          # End of Treatment report = TB03 / TB03u register back page. Template reporting/end_of_treatment_report.html.
          # Rows read with ra.get_all_pages (every page; ru.get returns only the first page).
          # X-rays / lab tests are lists inside one cell. No Save/close button (not a closed-report type).
+         # Columns from Java: siteOfDisease (PTB/EPTB), diagnosisKey (message key, shown with get_message) or,
+         # only when the program has no lab result, diagnosis (Form 89 clinical diagnosis text), notes.
          # Menu: DOTS reports + MDR reports (nav.html); titles mdrtb.eot.reportDots / mdrtb.eot.reportMdr.
 GET      /form8results                                     → render_form8_report
 GET      /dotsdqresults                                    → render_dotsdq_report
